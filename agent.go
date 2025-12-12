@@ -6,13 +6,15 @@ import (
 	"fmt"
 )
 
-// Agent represents an agent endpoint (AI service) in the ACP.
+// Agent represents an agent endpoint (AI service) in the ACP protocol.
+// It responds to Client requests and can invoke tools on the Client side.
 type Agent struct {
 	transport *Transport
 	handler   AgentHandler // Handles requests from the Connection Initiator (Client) e.g. initialize, prompt
 }
 
-// NewAgent creates a new Agent instance.
+// NewAgent creates a new Agent instance with the given transport and handler.
+// The handler is used to process incoming requests from the Client.
 func NewAgent(transport *Transport, handler AgentHandler) *Agent {
 	a := &Agent{
 		transport: transport,
@@ -22,19 +24,20 @@ func NewAgent(transport *Transport, handler AgentHandler) *Agent {
 	return a
 }
 
-// Start starts the agent's transport loop in a goroutine.
+// Start starts the agent's transport loop in a new goroutine.
 func (a *Agent) Start() {
 	go a.transport.Serve()
 }
 
-// Close closes the agent connection.
+// Close closes the underlying transport connection.
 func (a *Agent) Close() error {
 	return a.transport.Close()
 }
 
 // Outgoing Requests (Agent -> Client)
 
-// ReadTextFile is a tool call sent by the Agent to the Client to read a file.
+// ReadTextFile sends a tool call to the Client to read the content of a text file.
+// It returns the file content or an error if the read fails.
 func (a *Agent) ReadTextFile(ctx context.Context, uri string) (string, error) {
 	req := ReadTextFileRequest{Uri: uri}
 	resRaw, err := a.transport.SendRequest(MethodReadTextFile, req)

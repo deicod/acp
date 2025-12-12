@@ -29,15 +29,17 @@ type JsonRpcError struct {
 
 // ACP Types
 
-// InitializeRequest Sent by Client to Agent
-// InitializeRequest is the parameters for the 'initialize' method sent by the Client.
+// InitializeRequest contains parameters for the 'initialize' method.
+// It is sent by the Client to the Agent to start the session.
 type InitializeRequest struct {
 	ClientInfo ClientInfo `json:"clientInfo"`
 }
 
-// ClientInfo contains metadata about the client.
+// ClientInfo contains metadata about the client application.
 type ClientInfo struct {
+	// Name is the name of the client application (e.g. "VSCode").
 	Name    string `json:"name"`
+	// Version is the version identifier of the client application.
 	Version string `json:"version"`
 }
 
@@ -49,11 +51,14 @@ type InitializeResult struct {
 
 // AgentInfo contains metadata about the agent.
 type AgentInfo struct {
+	// Name is the name of the agent (e.g. "MyAI").
 	Name    string `json:"name"`
+	// Version is the version identifier of the agent.
 	Version string `json:"version"`
 }
 
 // Capabilities defines the capabilities supported by the agent or client.
+// TODO: Define specific capability flags as the protocol evolves.
 type Capabilities struct {
 	// Add specific capabilities as needed
 }

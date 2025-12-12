@@ -6,13 +6,15 @@ import (
 	"fmt"
 )
 
-// Client represents a client endpoint (usually an editor) in the ACP.
+// Client represents a client endpoint (usually an editor) in the ACP protocol.
+// It initiates connections and sends requests like 'initialize' and 'prompt' to an Agent.
 type Client struct {
 	transport *Transport
 	handler   ClientHandler // Handles requests from the Agent (e.g. tool calls)
 }
 
-// NewClient creates a new Client instance.
+// NewClient creates a new Client instance with the given transport and handler.
+// The handler is used to process incoming requests from the Agent (e.g., file reads).
 func NewClient(transport *Transport, handler ClientHandler) *Client {
 	c := &Client{
 		transport: transport,
@@ -22,24 +24,26 @@ func NewClient(transport *Transport, handler ClientHandler) *Client {
 	return c
 }
 
-// Start starts the client's transport loop in a goroutine.
+// Start starts the client's transport loop in a new goroutine.
+// This allows the client to begin processing incoming messages.
 func (c *Client) Start() {
 	go c.transport.Serve()
 }
 
-// Close closes the client connection.
+// Close closes the underlying transport connection.
 func (c *Client) Close() error {
 	return c.transport.Close()
 }
 
 // Outgoing Requests (Client -> Agent)
 
-// Initialize sends the 'initialize' request to the Agent.
-func (c *Client) Initialize(ctx context.Context, debugName string, version string) (*InitializeResult, error) {
+// Initialize sends the 'initialize' request to the Agent to handshake.
+// It returns the Agent's initialization result or an error.
+func (c *Client) Initialize(ctx context.Context, clientName string, clientVersion string) (*InitializeResult, error) {
 	req := InitializeRequest{
 		ClientInfo: ClientInfo{
-			Name:    debugName,
-			Version: version,
+			Name:    clientName,
+			Version: clientVersion,
 		},
 	}
 	resRaw, err := c.transport.SendRequest(MethodInitialize, req)
@@ -54,9 +58,8 @@ func (c *Client) Initialize(ctx context.Context, debugName string, version strin
 }
 
 // Prompt sends a 'prompt' request (chat message) to the Agent.
+// It waits for the agent to acknowledge receipt (or finish processing, depending on agent implementation).
 func (c *Client) Prompt(ctx context.Context, prompt string) error {
-	// Prompt often expects a response, but for now let's say it just sends. 
-	// Or maybe it does return something. Rust docs implied it's a request.
 	req := PromptRequest{Prompt: prompt}
 	_, err := c.transport.SendRequest(MethodPrompt, req)
 	return err
