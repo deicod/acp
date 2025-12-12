@@ -42,9 +42,9 @@ func main() {
     handler := &MyClientHandler{} 
 
     // 3. Connect via Stdio
-    // standard library doesn't easily give a single RWC for stdin/out pair, 
-    // so you might need a wrapper struct
-    conn := NewReadWriteCloser(stdout, stdin) 
+    // Use a wrapper to combine stdout (writer) and stdin (reader) into a single io.ReadWriteCloser
+    // Note: You need to implement or find a helper for this wrapper.
+    conn := &readWriteCloser{Reader: stdout, Writer: stdin}
     
     transport := acp.NewTransport(conn)
     client := acp.NewClient(transport, handler)
@@ -87,7 +87,8 @@ func (a *MyAgent) HandlePrompt(ctx context.Context, req *acp.PromptRequest) (any
 
 func main() {
     // 1. Connect via Stdio
-    conn := NewReadWriteCloser(os.Stdin, os.Stdout)
+    // Use a wrapper to combine os.Stdin and os.Stdout
+    conn := &readWriteCloser{Reader: os.Stdin, Writer: os.Stdout}
     
     transport := acp.NewTransport(conn)
     agent := acp.NewAgent(transport, &MyAgent{})
@@ -95,6 +96,16 @@ func main() {
     
     // Block forever
     select {}
+}
+
+// readWriteCloser is a simple wrapper to satisfy io.ReadWriteCloser
+type readWriteCloser struct {
+    io.Reader
+    io.Writer
+}
+
+func (rwc *readWriteCloser) Close() error {
+    return nil // Close logic here
 }
 ```
 

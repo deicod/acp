@@ -29,7 +29,6 @@ func NewTransport(rwc io.ReadWriteCloser) *Transport {
 	}
 }
 
-// SetHandler sets the handler for incoming requests/notifications
 // SetHandler sets the handler function for incoming requests and notifications.
 func (t *Transport) SetHandler(h func(req *JsonRpcRequest)) {
 	t.handler = h

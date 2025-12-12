@@ -43,18 +43,22 @@ const (
 
 // Interfaces
 
-// ClientHandler defines how a Client handles requests FROM an Agent.
-// These are methods the Agent calls on the Client.
+// ClientHandler defines the interface for handling requests sent FROM an Agent TO the Client.
+// Implementing this interface allows the Client to respond to tool calls and other agent-initiated actions.
 type ClientHandler interface {
+	// HandleReadTextFile handles a request to read a text file.
 	HandleReadTextFile(ctx context.Context, req *ReadTextFileRequest) (*ReadTextFileResult, error)
+	// HandleWriteTextFile handles a request to write a text file.
 	HandleWriteTextFile(ctx context.Context, req *WriteTextFileRequest) (*WriteTextFileResult, error)
 	// Add other agent-initiated methods here
 }
 
-// AgentHandler defines how an Agent handles requests FROM a Client.
-// These are methods the Client calls on the Agent.
+// AgentHandler defines the interface for handling requests sent FROM a Client TO the Agent.
+// Implementing this interface allows the Agent to respond to lifecycle events and prompts.
 type AgentHandler interface {
+	// HandleInitialize handles the initialization handshake from the Client.
 	HandleInitialize(ctx context.Context, req *InitializeRequest) (*InitializeResult, error)
+	// HandlePrompt handles a chat prompt from the Client.
 	HandlePrompt(ctx context.Context, req *PromptRequest) (any, error) // Return type might vary
 	// Add other client-initiated methods here
 }
